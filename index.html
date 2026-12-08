@@ -143,7 +143,21 @@ textarea:focus,input:focus{border-color:var(--blue);}
 .tpl-ac-group{padding:5px 14px 3px;font-size:10px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;}
 .tpl-search-wrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--mut);}
 .tpl-search{padding-left:33px!important;}
-.tpl-drop-wrap{position:relative;}
+.tpl-drop-wrap{position:relative;display:none;}
+.tpl-list{border:1.5px solid var(--brd);border-radius:var(--rs);background:var(--chip);overflow:hidden;max-height:360px;overflow-y:auto;}
+.tpl-grp{padding:8px 12px 3px;font-size:10px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;}
+.tpl-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;font-size:13px;font-weight:500;color:var(--txt);cursor:pointer;border-top:1px solid var(--brd);}
+.tpl-row:first-child{border-top:none;}
+.tpl-row:hover{background:var(--tbg);}
+.tpl-row.sel{background:var(--blue);color:#fff;}
+.tpl-row .tpl-nm{flex:1;min-width:0;}
+.tpl-tag{font-size:10px;font-weight:700;opacity:.8;margin-left:6px;text-transform:uppercase;letter-spacing:.4px;}
+.tpl-star{border:none;background:none;cursor:pointer;font-size:17px;line-height:1;color:var(--mut);padding:2px 4px;flex:none;}
+.tpl-star.on{color:#f5a623;}
+.tpl-row.sel .tpl-star{color:#fff;}
+.tpl-row.sel .tpl-star.on{color:#ffd36b;}
+.tpl-more{display:block;width:100%;text-align:left;padding:9px 12px;border:none;border-top:1px solid var(--brd);background:var(--tbg);color:var(--blue);font-size:12px;font-weight:700;cursor:pointer;}
+.tpl-hint{padding:9px 12px;font-size:11.5px;color:var(--mut);line-height:1.45;}
 .tpl-drop-wrap::after{content:"";position:absolute;right:12px;top:50%;transform:translateY(-50%);border-left:5px solid transparent;border-right:5px solid transparent;border-top:5px solid var(--mut);pointer-events:none;}
 select.tpl-sel{width:100%;border:1.5px solid var(--brd);border-radius:var(--rs);padding:10px 34px 10px 12px;font-size:13px;font-weight:500;color:var(--txt);background:var(--chip);outline:none;cursor:pointer;-webkit-appearance:none;appearance:none;transition:border .2s;}
 select.tpl-sel:focus{border-color:var(--blue);}
@@ -504,6 +518,7 @@ table.usage tr:last-child td{border-bottom:none;}
     __auth.ready = true;
     var _uname = result.account.name || result.account.username || '';
     try { localStorage.setItem('sh_userName', _uname); } catch(e){}
+    try { if (typeof renderTplPicker === 'function') renderTplPicker(); } catch(e){}
     var _unameEl = document.getElementById('userName');
     if (_unameEl) _unameEl.textContent = _uname;
     var _nameOv = document.getElementById('namePromptOverlay');
@@ -699,6 +714,7 @@ table.usage tr:last-child td{border-bottom:none;}
 <option value="" disabled selected hidden>Choose a template</option>
 </select>
       </div>
+      <div class="tpl-list" id="tplList" role="listbox" aria-label="Templates"></div>
       <div class="tpl-preview" id="tplPrev">
         <div class="prev-head">
           <div class="prev-ico" id="pIco"></div>
@@ -1158,7 +1174,7 @@ const TEMPLATES = {
 
   'global-profile-us-gm': {
 
-    label: 'Global Candidate Profile — US Global Markets',
+    label: 'Global Candidate Profile — US Global Real Assets / Global Markets',
 
     file: 'templates/Global_Candidate_Profile_US_Global_Markets.docx',
 
@@ -1410,6 +1426,99 @@ var _ghBase = 'https://raw.githubusercontent.com/AmberS21/sh-document-generator-
   sel.appendChild(grp2);
 })();
 
+// ── Favourite templates ─────────────────────────────────────────────────────
+// The hidden <select id="tplSel"> stays the single source of truth for the chosen template (the rest of
+// the app reads its .value). This list is only a friendlier view on top of it: starred templates are shown;
+// everything else sits under "More templates". Favourites are stored in this browser, per signed-in user.
+var _tplMoreOpen = null; // null = automatic (open only when the user has no favourites yet)
+function _tplFavKey() {
+  var n = '';
+  try { n = (localStorage.getItem('sh_userName') || '').trim().toLowerCase(); } catch (e) {}
+  return 'sh_favTpls_' + (n || 'anon');
+}
+function getTplFavs() {
+  try { var a = JSON.parse(localStorage.getItem(_tplFavKey()) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
+function setTplFavs(a) { try { localStorage.setItem(_tplFavKey(), JSON.stringify(a)); } catch (e) {} }
+function _tplEsc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function renderTplPicker() {
+  var box = document.getElementById('tplList'), sel = document.getElementById('tplSel');
+  if (!box || !sel) return;
+  var cur = sel.value || '';
+  var groups = [], all = [];
+  sel.querySelectorAll('optgroup').forEach(function (g) {
+    var items = [];
+    g.querySelectorAll('option').forEach(function (o) { if (o.value) { items.push({ v: o.value, l: o.textContent.trim() }); all.push(o.value); } });
+    if (items.length) groups.push({ label: g.label.replace(/[\s─\-]+$/, ''), items: items });
+  });
+  var favs = getTplFavs().filter(function (k) { return all.indexOf(k) !== -1; });
+  var open = (_tplMoreOpen === null) ? favs.length === 0 : _tplMoreOpen;
+  function row(it, tag) {
+    var on = favs.indexOf(it.v) !== -1;
+    return '<div class="tpl-row' + (it.v === cur ? ' sel' : '') + '" role="option" tabindex="0" data-key="' + _tplEsc(it.v) + '" aria-selected="' + (it.v === cur) + '">' +
+      '<span class="tpl-nm">' + _tplEsc(it.l) + (tag ? '<span class="tpl-tag">' + tag + '</span>' : '') + '</span>' +
+      '<button type="button" class="tpl-star' + (on ? ' on' : '') + '" data-star="' + _tplEsc(it.v) + '" title="' + (on ? 'Remove from favourites' : 'Add to favourites') + '" aria-label="' + (on ? 'Remove from favourites' : 'Add to favourites') + '">' + (on ? '★' : '☆') + '</button></div>';
+  }
+  var html = '';
+  if (favs.length) {
+    html += '<div class="tpl-grp">★ My favourites</div>';
+    groups.forEach(function (g) { g.items.forEach(function (it) { if (favs.indexOf(it.v) !== -1) html += row(it); }); });
+    // A template picked via search that is not a favourite stays visible while the rest is collapsed
+    if (!open && cur && favs.indexOf(cur) === -1) {
+      groups.forEach(function (g) { g.items.forEach(function (it) { if (it.v === cur) html += row(it, 'selected'); }); });
+    }
+  } else {
+    html += '<div class="tpl-hint">Tap the ☆ next to the templates you use most. They will be the only ones shown here; all others move under “More templates”.</div>';
+  }
+  var rest = 0;
+  groups.forEach(function (g) { g.items.forEach(function (it) { if (favs.indexOf(it.v) === -1) rest++; }); });
+  if (favs.length && rest) {
+    html += '<button type="button" class="tpl-more" data-more="1">' + (open ? '▴ Hide other templates' : '▾ More templates (' + rest + ')') + '</button>';
+  }
+  if (open) {
+    groups.forEach(function (g) {
+      var items = g.items.filter(function (it) { return favs.indexOf(it.v) === -1; });
+      if (!items.length) return;
+      html += '<div class="tpl-grp">' + _tplEsc(g.label) + '</div>';
+      items.forEach(function (it) { html += row(it); });
+    });
+  }
+  box.innerHTML = html;
+}
+(function () {
+  var box = document.getElementById('tplList');
+  if (!box) return;
+  function act(target) {
+    var star = target.closest('[data-star]');
+    if (star) {
+      // While choosing favourites on an open list, keep it open so several can be starred in a row
+      if (_tplMoreOpen === null && getTplFavs().length === 0) _tplMoreOpen = true;
+      var k = star.getAttribute('data-star'), f = getTplFavs(), i = f.indexOf(k);
+      if (i === -1) f.push(k); else f.splice(i, 1);
+      setTplFavs(f);
+      renderTplPicker();
+      return;
+    }
+    var more = target.closest('[data-more]');
+    if (more) {
+      var cs = (_tplMoreOpen === null) ? getTplFavs().length === 0 : _tplMoreOpen;
+      _tplMoreOpen = !cs; renderTplPicker(); return;
+    }
+    var rw = target.closest('[data-key]');
+    if (rw) {
+      var key = rw.getAttribute('data-key'), sel = document.getElementById('tplSel');
+      sel.value = key; pickTpl(key);
+    }
+  }
+  box.addEventListener('click', function (e) { act(e.target); });
+  box.addEventListener('keydown', function (e) {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.tpl-row')) { e.preventDefault(); act(e.target); }
+  });
+  renderTplPicker();
+  window.addEventListener('load', function () { try { renderTplPicker(); } catch (e) {} });
+})();
+
+
 var TPL = {
   'global-no-scorecard': {
     name: 'Global Candidate Profile',
@@ -1440,7 +1549,7 @@ var TPL = {
   },
   'global-profile-us-gm': {
     name: 'Global Candidate Profile',
-    sub:  'US Global Markets',
+    sub:  'US Real Assets / Markets',
     ico:  'doc',
     bg:   'rgba(43,124,211,.12)',
     fmt:  'd',
@@ -1591,6 +1700,7 @@ function icoSVG(type, size) {
 }
 
 function pickTpl(v) {
+  try { renderTplPicker(); } catch (_e) {}
   var prev = document.getElementById('tplPrev');
   if (!v) { prev.classList.remove('show'); return; }
   var t = TPL[v]; if (!t) return;
@@ -4454,7 +4564,7 @@ SOURCE — extract from the candidate material below:
 // Global Candidate Profile — US Global Markets. Independent of every other template's schema
 // (zero-shared-code principle). Defined BEFORE usGmPrompt because the prompt literal references usGmJsonStr.
 var usGmJsonStr = '{"CANDIDATE_NAME":"","CURRENT_EMPLOYER":"","companies":[{"name":"","location":"","dates":"","roles":[{"title":"","dates":"","bullets":[""]}]}],"earlier_companies":[{"name":"","location":"","dates":"","roles":[{"title":"","dates":"","bullets":[""]}]}],"education":[{"dates":"","institution":"","location":"","details":[""]}],"sections":[{"title":"","items":[""],"entries":[{"dates":"","name":"","subtitle":"","bullets":[""]}]}],"LANGUAGES":"","COMPETENCIES":""}';
-var usGmPrompt = `You are a Sheffield Haworth executive search document-filling assistant. Read the candidate source below and extract it into a structured JSON object for the Global Candidate Profile — US Global Markets template. This is a CONDENSED, client-ready profile built the way the Sheffield Haworth team formats US / Global Markets profiles by hand: only the career history, education and professional credentials of the CV are carried over — nothing is summarised or invented.
+var usGmPrompt = `You are a Sheffield Haworth executive search document-filling assistant. Read the candidate source below and extract it into a structured JSON object for the Global Candidate Profile — US Global Real Assets / Global Markets template. This is a CONDENSED, client-ready profile built the way the Sheffield Haworth team formats US / Global Markets profiles by hand: only the career history, education and professional credentials of the CV are carried over — nothing is summarised or invented.
 
 ABSOLUTE RULES:
 - Return ONLY raw JSON. No markdown, no code blocks, no backticks, no commentary.
@@ -6039,7 +6149,7 @@ async function downloadHistory(index) {
   var fmt = item.fmt || 'd';
   // Override: project-report always downloads as xlsx
   if (item.template === 'project-report' || item.template === 'project-report-ext' || item.template === 'project-report-gb') fmt = 'x';
-  var _scorecardLabel = item.template === 'global-with-scorecard' ? 'with Scorecard' : item.template === 'apac-profile' ? 'English' : item.template === 'global-career-summary' ? 'with Career Summary' : item.template === 'global-career-summary-wam-us' ? 'with Career Summary WAM US' : item.template === 'project-report-gb' ? 'GB' : item.template === 'gb-profile' ? 'GB Profile' : item.template === 'services-profile' ? 'Services Profile' : item.template === 'ea-india-profile-v2' ? 'EA India v2' : item.template === 'ea-india-profile' ? 'EA India' : item.template === 'change-consulting-profile' ? 'Change Consulting' : item.template === 'apac-profile-deal-list' ? 'APAC Deal List' : item.template === 'apac-profile-v2' ? 'APAC v2' : item.template === 'apac-ey-profile' ? 'EY Shortlisted' : item.template === 'global-profile-wam-uae' ? 'WAM UAE' : item.template === 'global-profile-us-gm' ? 'US Global Markets' : 'No Scorecard';
+  var _scorecardLabel = item.template === 'global-with-scorecard' ? 'with Scorecard' : item.template === 'apac-profile' ? 'English' : item.template === 'global-career-summary' ? 'with Career Summary' : item.template === 'global-career-summary-wam-us' ? 'with Career Summary WAM US' : item.template === 'project-report-gb' ? 'GB' : item.template === 'gb-profile' ? 'GB Profile' : item.template === 'services-profile' ? 'Services Profile' : item.template === 'ea-india-profile-v2' ? 'EA India v2' : item.template === 'ea-india-profile' ? 'EA India' : item.template === 'change-consulting-profile' ? 'Change Consulting' : item.template === 'apac-profile-deal-list' ? 'APAC Deal List' : item.template === 'apac-profile-v2' ? 'APAC v2' : item.template === 'apac-ey-profile' ? 'EY Shortlisted' : item.template === 'global-profile-wam-uae' ? 'WAM UAE' : item.template === 'global-profile-us-gm' ? 'US Real Assets / Markets' : 'No Scorecard';
   var _profilePrefix = item.template === 'apac-profile' ? 'APAC Profile' : item.template === 'gb-profile' ? 'GB' : item.template === 'services-profile' ? 'Services' : item.template === 'ea-india-profile' ? 'Global' : 'Global';
   var _candidateLabel = item.type === 'combined'
     ? 'Multiple Profiles'
