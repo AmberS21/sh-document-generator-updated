@@ -144,7 +144,14 @@ textarea:focus,input:focus{border-color:var(--blue);}
 .tpl-search-wrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--mut);}
 .tpl-search{padding-left:33px!important;}
 .tpl-drop-wrap{position:relative;display:none;}
-.tpl-list{border:1.5px solid var(--brd);border-radius:var(--rs);background:var(--chip);overflow:hidden;max-height:360px;overflow-y:auto;}
+.tpl-dd{position:relative;}
+.tpl-trigger{display:block;width:100%;text-align:left;border:1.5px solid var(--brd);border-radius:var(--rs);padding:10px 34px 10px 12px;font-size:13px;font-weight:500;color:var(--txt);background:var(--chip);outline:none;cursor:pointer;font-family:inherit;position:relative;transition:border .2s;}
+.tpl-trigger:focus,.tpl-dd.open .tpl-trigger{border-color:var(--blue);}
+.tpl-trigger::after{content:"";position:absolute;right:12px;top:50%;transform:translateY(-50%);border-left:5px solid transparent;border-right:5px solid transparent;border-top:5px solid var(--mut);pointer-events:none;}
+.tpl-trigger.empty #tplTriggerTxt{color:var(--mut);}
+[data-dark="1"] .tpl-trigger{background:#0a1e3a;}
+.tpl-list{display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:998;border:1.5px solid var(--brd);border-radius:var(--rs);background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.18);overflow:hidden;max-height:360px;overflow-y:auto;}
+.tpl-dd.open .tpl-list{display:block;}
 .tpl-grp{padding:8px 12px 3px;font-size:10px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;}
 .tpl-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;font-size:13px;font-weight:500;color:var(--txt);cursor:pointer;border-top:1px solid var(--brd);}
 .tpl-row:first-child{border-top:none;}
@@ -714,7 +721,10 @@ table.usage tr:last-child td{border-bottom:none;}
 <option value="" disabled selected hidden>Choose a template</option>
 </select>
       </div>
-      <div class="tpl-list" id="tplList" role="listbox" aria-label="Templates"></div>
+      <div class="tpl-dd" id="tplDd">
+        <button type="button" class="tpl-trigger empty" id="tplTrigger" aria-haspopup="listbox" aria-expanded="false"><span id="tplTriggerTxt">Choose a template</span></button>
+        <div class="tpl-list" id="tplList" role="listbox" aria-label="Templates"></div>
+      </div>
       <div class="tpl-preview" id="tplPrev">
         <div class="prev-head">
           <div class="prev-ico" id="pIco"></div>
@@ -1441,10 +1451,23 @@ function getTplFavs() {
 }
 function setTplFavs(a) { try { localStorage.setItem(_tplFavKey(), JSON.stringify(a)); } catch (e) {} }
 function _tplEsc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function _tplDd(force) {
+  var dd = document.getElementById('tplDd'), trg = document.getElementById('tplTrigger');
+  if (!dd) return;
+  var open = (typeof force === 'boolean') ? force : !dd.classList.contains('open');
+  dd.classList.toggle('open', open);
+  if (trg) trg.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
 function renderTplPicker() {
   var box = document.getElementById('tplList'), sel = document.getElementById('tplSel');
   if (!box || !sel) return;
   var cur = sel.value || '';
+  var trg = document.getElementById('tplTrigger'), trgTxt = document.getElementById('tplTriggerTxt');
+  if (trg && trgTxt) {
+    var curOpt = cur ? sel.querySelector('option[value="' + cur.replace(/"/g, '') + '"]') : null;
+    trgTxt.textContent = curOpt ? curOpt.textContent.trim() : 'Choose a template';
+    trg.classList.toggle('empty', !curOpt);
+  }
   var groups = [], all = [];
   sel.querySelectorAll('optgroup').forEach(function (g) {
     var items = [];
@@ -1508,9 +1531,19 @@ function renderTplPicker() {
     if (rw) {
       var key = rw.getAttribute('data-key'), sel = document.getElementById('tplSel');
       sel.value = key; pickTpl(key);
+      _tplDd(false);
     }
   }
   box.addEventListener('click', function (e) { act(e.target); });
+  var trg = document.getElementById('tplTrigger');
+  if (trg) trg.addEventListener('click', function (e) { e.stopPropagation(); _tplDd(); });
+  // Close the floating list when clicking anywhere else or pressing Escape
+  document.addEventListener('click', function (e) {
+    // composedPath: the clicked star/row may already have been re-rendered (detached) by the time this runs
+    var dd = document.getElementById('tplDd'), path = e.composedPath ? e.composedPath() : [];
+    if (dd && path.indexOf(dd) === -1) _tplDd(false);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') _tplDd(false); });
   box.addEventListener('keydown', function (e) {
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.tpl-row')) { e.preventDefault(); act(e.target); }
   });
