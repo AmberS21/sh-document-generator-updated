@@ -1156,6 +1156,18 @@ const TEMPLATES = {
 
   },
 
+  'global-profile-us-gm': {
+
+    label: 'Global Candidate Profile — US Global Markets',
+
+    file: 'templates/Global_Candidate_Profile_US_Global_Markets.docx',
+
+    patchFiles: ['word/document.xml', 'word/header4.xml'],
+
+    promptType: 'us-gm'
+
+  },
+
   'global-profile-wam-uae': {
 
     label: 'Global Candidate Profile — WAM UAE',
@@ -1372,7 +1384,7 @@ var _ghBase = 'https://raw.githubusercontent.com/AmberS21/sh-document-generator-
 (function() {
   var sel = document.getElementById('tplSel');
   if (!sel) return;
-  var profileKeys = ['apac-ey-profile','apac-profile','apac-profile-deal-list','change-consulting-profile','gb-profile','ea-india-profile','ea-india-profile-v2','candidate-briefing-pack','gm-global-profile-basic','global-no-scorecard','global-with-scorecard','global-career-summary','global-career-summary-wam-us','services-profile','advisor-profile','global-profile-wam-uae'];
+  var profileKeys = ['apac-ey-profile','apac-profile','apac-profile-deal-list','change-consulting-profile','gb-profile','ea-india-profile','ea-india-profile-v2','candidate-briefing-pack','gm-global-profile-basic','global-no-scorecard','global-with-scorecard','global-career-summary','global-career-summary-wam-us','services-profile','advisor-profile','global-profile-wam-uae','global-profile-us-gm'];
   var reportKeys  = ['project-report','project-report-gb','project-report-ext','ppt-candidate-update','track-record-anonymised','track-record-logo','tombstone-standard'];
 
   var grp1 = document.createElement('optgroup');
@@ -1425,6 +1437,15 @@ var TPL = {
     fmt:  'd',
     reg:  'APAC',
     flds: ['Candidate Name','Current Employer','Client Company','Search Title','Summary','Business Experience (all companies (up to 10))','Education','Qualifications','Nationality','Languages','Interests']
+  },
+  'global-profile-us-gm': {
+    name: 'Global Candidate Profile',
+    sub:  'US Global Markets',
+    ico:  'doc',
+    bg:   'rgba(43,124,211,.12)',
+    fmt:  'd',
+    reg:  'Global',
+    flds: ['Candidate Name','Current Employer','Business Experience (incl. Earlier Experience)','Education','Licenses / Certifications / Leadership (as in CV)','Languages','Competencies']
   },
   'global-profile-wam-uae': {
     name: 'Global Candidate Profile',
@@ -4430,6 +4451,56 @@ SOURCE — extract from the candidate material below:
 
 ` + inputText;
 
+// Global Candidate Profile — US Global Markets. Independent of every other template's schema
+// (zero-shared-code principle). Defined BEFORE usGmPrompt because the prompt literal references usGmJsonStr.
+var usGmJsonStr = '{"CANDIDATE_NAME":"","CURRENT_EMPLOYER":"","companies":[{"name":"","location":"","dates":"","roles":[{"title":"","dates":"","bullets":[""]}]}],"earlier_companies":[{"name":"","location":"","dates":"","roles":[{"title":"","dates":"","bullets":[""]}]}],"education":[{"dates":"","institution":"","location":"","details":[""]}],"sections":[{"title":"","items":[""],"entries":[{"dates":"","name":"","subtitle":"","bullets":[""]}]}],"LANGUAGES":"","COMPETENCIES":""}';
+var usGmPrompt = `You are a Sheffield Haworth executive search document-filling assistant. Read the candidate source below and extract it into a structured JSON object for the Global Candidate Profile — US Global Markets template. This is a CONDENSED, client-ready profile built the way the Sheffield Haworth team formats US / Global Markets profiles by hand: only the career history, education and professional credentials of the CV are carried over — nothing is summarised or invented.
+
+ABSOLUTE RULES:
+- Return ONLY raw JSON. No markdown, no code blocks, no backticks, no commentary.
+- Copy facts (company names, locations, dates, titles, figures, bullet wording) from the source — never invent a fact that is not in the source. Do not summarise, merge, split, reorder or embellish bullets.
+- Use AMERICAN spelling in everything you copy (optimization, program, behavioral, organization, center, analyze) even if the CV uses British spelling. Do not change names of firms, products or institutions.
+- Bullets keep the CV's own punctuation: do NOT add a full stop to a bullet that has none, and do not remove one that has it.
+- If the CV shows a word or phrase in bold, wrap that exact text in double asterisks, e.g. **Brookfield**. Only mark text the CV itself renders bold.
+- LEAVE OUT entirely: the contact block (address, phone, email, LinkedIn), the profile / summary / executive profile / objective paragraph and any bullets under it, "Core Expertise" / "Key Skills" keyword lists, references, personal interests and hobbies, photos, and any certificate that is not professional or financial (e.g. a wine or sports certificate). There is no summary section in this template.
+
+FIELD-BY-FIELD INSTRUCTIONS:
+
+1. CANDIDATE_NAME: Full name in normal capitalisation (e.g. "Logan Jill Lachman", not "LOGAN JILL LACHMAN").
+2. CURRENT_EMPLOYER: Current (or most recent) employer, short common name only — drop suffixes like "& Co.", "Inc.", "LLC", "Ltd", and no location or role. e.g. "J.P. Morgan Chase & Co." becomes "J.P. Morgan Chase"; "HSBC"; "Wells Fargo". It appears on the cover as "Candidate Name | Employer".
+
+3. companies: EVERY employer in the experience section, MOST RECENT FIRST, with no gaps. Each = {"name": "", "location": "", "dates": "", "roles": [{"title": "", "dates": "", "bullets": [""]}]}.
+   - name: company name as the CV gives it (keep an abbreviation or former name written in the CV, e.g. "One Real Estate Investment (OREI)", "InterVest Capital Partners (FKA Wafra Inc.)"). No location.
+   - location: city and state/country ONLY if the CV gives it next to the company, written like "New York, NY" or "London". If the CV gives the location next to the job title instead (e.g. "Executive Director | Head of Banks ALM Structuring London"), put it at the END of the title after an en dash (see title) and leave this "". Never guess a location.
+   - dates: the full span of the candidate's time at the company, ABBREVIATED month + year: "Sep 2019 – Present", "Oct 2017 – Sep 2020". If the CV gives years only, use years: "2016 – Present", "2010 – 2016". Keep season words as written ("Summer 2012"). When the candidate held several roles at one company, the company span runs from the start of the earliest role to the end of the latest (e.g. "Summer 2012 – Aug 2019"). Use "Present" only if the CV says so. Use the en dash "–" with spaces.
+   - roles: one entry per job title at this company, most recent first, in CV order. A company with one title has ONE role. Each role = {"title","dates","bullets"}:
+       * title: job title written RANK FIRST, then function: "Executive Director, Investment Grade Credit Sales" (even if the CV writes "Investment Grade Credit Sales, Executive Director"). Replace "|" or "/" separators between title parts with a comma: "Director | EMEA FICC Structuring" becomes "Director, EMEA FICC Structuring". If the location is next to the title in the CV, append it after an en dash: "Director, EMEA FICC Structuring – London / Paris".
+       * dates: that role's own dates, same abbreviated style ("Aug 2017 – Aug 2019", "Summer 2012"), ONLY when the company has more than one role with dates in the CV. For a single-role company, or roles without dates, leave "".
+       * bullets: every bullet under that role, in order. If the CV has a short descriptive sentence directly under the title that is not bulleted, make it the FIRST bullet. If the CV gives a paragraph instead of bullets, split it into its natural sentences, one per bullet. When the CV lists several titles at the top and one shared list of bullets below them, put the bullets on the LAST (most recent-listed) role's entry and leave the earlier roles' "bullets" as []. A role with no bullets uses [].
+4. earlier_companies: ONLY if the CV has a clearly separate group for early-career / junior roles (headed "Earlier Experience", "Early Career", "Prior Experience", or listed in a compact one-line-per-role format with just year and place — internships, summer analyst roles, trainee roles). Same structure as companies. Put the role as title (with location after an en dash if the CV gives one, e.g. "Summer Analyst, Global Markets – London"), the year in dates, and bullets [] if there are none. If the CV has no such separate group, use [] and put every employer in companies.
+
+5. education: Every degree/school, in CV order (most recent first). Each = {"dates": "", "institution": "", "location": "", "details": [""]}.
+   - dates: YEARS ONLY as a range "2009 – 2013" (drop months and seasons: "Fall 2009 – May 2013" becomes "2009 – 2013"); a single year if only one is given; "" if none.
+   - institution: institution name only (no location, no degree).
+   - location: city/state/country as the CV gives it, "" if none; if several campuses are listed keep them joined as written ("London / Paris / Turin").
+   - details: the lines printed under the institution, in this order: school or faculty within the university if the CV names one (e.g. "Annenberg School for Communication & Journalism"); the degree as "Degree, Field" with a comma (e.g. "Ph.D., Engineering", "B.A., Communications", "BEng, Electronics Engineering"; for a name like "Master's in Management (Grande Ecole)" keep it as written); a minor if stated ("Minor in Entrepreneurship from the Marshall School for Business"); then any honours / student-government / society line the CV places under that degree, one line each, copied as written. Put each of these as its own item. Do not put degrees from different institutions in one entry.
+
+6. sections: Any further credential or achievement block from the CV, as an array of sections in CV order. Each = {"title": "", "items": [""], "entries": [{"dates": "", "name": "", "subtitle": "", "bullets": [""]}]}.
+   - title: the CV's own heading in Title Case, e.g. "Licenses & Registrations", "Skills & Certifications", "Regulatory & Technical", "Thought Leadership", "Leadership", "Publications", "Awards". Use the CV's wording; do not invent headings.
+   - items: for a plain list (licences such as "FINRA Series 7, 24, 57 and 63 registrations", certifications, technical or regulatory knowledge areas, thought-leadership points), one array item per bullet/line, copied as written. Otherwise [].
+   - entries: for dated activity blocks that sit outside the career history — leadership roles, board seats, community or alumni involvement — one entry each: dates as years ("2013 – Present"; drop seasons), name = the organization (with the person's title in "subtitle", e.g. "Co-Chair" or "Member"), and its bullets. Otherwise [].
+   - Do NOT create sections for interests/hobbies or for the contact/summary/core-expertise blocks listed above. Languages and computer skills go in LANGUAGES / COMPETENCIES (below), not here.
+7. LANGUAGES: Languages as the CV states them (e.g. "Fluent in Greek & English"); "" if none stated — do not guess.
+8. COMPETENCIES: Software and technical competencies listed in the CV as one string separated by "; " (e.g. "Microsoft Excel; Financial Modeling; Yardi"); "" if the CV has none. Do not use this for the Core Expertise keyword list.
+
+Return this exact JSON structure (use [] or "" for anything not in the source):
+` + usGmJsonStr + `
+
+SOURCE — extract from the candidate material below:
+
+` + inputText;
+
+var isUsGm = (tpl === 'global-profile-us-gm');
 var isApacEy = (tpl === 'apac-ey-profile');
 var isWamUae = (tpl === 'global-profile-wam-uae');
 var isApacDealList = (tpl === 'apac-profile-deal-list');
@@ -5128,7 +5199,9 @@ SOURCE DATA — extract every row from this pasted table:
 
 ` + inputText;
 
-var prompt = isWamUae
+var prompt = isUsGm
+  ? usGmPrompt
+  : isWamUae
   ? wamUaePrompt
   : isApacEy
   ? apacEyPrompt
@@ -5966,7 +6039,7 @@ async function downloadHistory(index) {
   var fmt = item.fmt || 'd';
   // Override: project-report always downloads as xlsx
   if (item.template === 'project-report' || item.template === 'project-report-ext' || item.template === 'project-report-gb') fmt = 'x';
-  var _scorecardLabel = item.template === 'global-with-scorecard' ? 'with Scorecard' : item.template === 'apac-profile' ? 'English' : item.template === 'global-career-summary' ? 'with Career Summary' : item.template === 'global-career-summary-wam-us' ? 'with Career Summary WAM US' : item.template === 'project-report-gb' ? 'GB' : item.template === 'gb-profile' ? 'GB Profile' : item.template === 'services-profile' ? 'Services Profile' : item.template === 'ea-india-profile-v2' ? 'EA India v2' : item.template === 'ea-india-profile' ? 'EA India' : item.template === 'change-consulting-profile' ? 'Change Consulting' : item.template === 'apac-profile-deal-list' ? 'APAC Deal List' : item.template === 'apac-profile-v2' ? 'APAC v2' : item.template === 'apac-ey-profile' ? 'EY Shortlisted' : item.template === 'global-profile-wam-uae' ? 'WAM UAE' : 'No Scorecard';
+  var _scorecardLabel = item.template === 'global-with-scorecard' ? 'with Scorecard' : item.template === 'apac-profile' ? 'English' : item.template === 'global-career-summary' ? 'with Career Summary' : item.template === 'global-career-summary-wam-us' ? 'with Career Summary WAM US' : item.template === 'project-report-gb' ? 'GB' : item.template === 'gb-profile' ? 'GB Profile' : item.template === 'services-profile' ? 'Services Profile' : item.template === 'ea-india-profile-v2' ? 'EA India v2' : item.template === 'ea-india-profile' ? 'EA India' : item.template === 'change-consulting-profile' ? 'Change Consulting' : item.template === 'apac-profile-deal-list' ? 'APAC Deal List' : item.template === 'apac-profile-v2' ? 'APAC v2' : item.template === 'apac-ey-profile' ? 'EY Shortlisted' : item.template === 'global-profile-wam-uae' ? 'WAM UAE' : item.template === 'global-profile-us-gm' ? 'US Global Markets' : 'No Scorecard';
   var _profilePrefix = item.template === 'apac-profile' ? 'APAC Profile' : item.template === 'gb-profile' ? 'GB' : item.template === 'services-profile' ? 'Services' : item.template === 'ea-india-profile' ? 'Global' : 'Global';
   var _candidateLabel = item.type === 'combined'
     ? 'Multiple Profiles'
@@ -9468,6 +9541,123 @@ async function downloadHistory(index) {
         } catch(_apErr) {
           console.error('[APAC] docxtemplater error:', _apErr.message);
           out = _apZip.generate({type: 'blob', mimeType: _docMimeSingle});
+        }
+
+      } else if (item.template === 'global-profile-us-gm') {
+        // ── Global Candidate Profile — US Global Markets — native docxtemplater loops ──
+        var _ugZip = new PizZip(ab);
+        var _ugCv = Object.assign({}, item.content);
+        _ugCv.companies = _ugCv.companies || [];
+        _ugCv.education = _ugCv.education || [];
+        (function() {
+          var ABBR = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+          var MONKEYS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+          var SEASON = /^(spring|summer|fall|autumn|winter)\s+(\d{4})$/i;
+          function fmtPart(s, yearOnly) {
+            var str = String(s || '').trim();
+            if (!str) return '';
+            if (/present|current|now|to date|till date/i.test(str)) return 'Present';
+            var y = str.match(/\d{4}/);
+            if (!y) return str;
+            if (yearOnly) return y[0];
+            var sm = str.match(SEASON);
+            if (sm) return sm[1].charAt(0).toUpperCase() + sm[1].slice(1).toLowerCase() + ' ' + sm[2];
+            var mi = -1;
+            var nm = str.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?/i);
+            if (nm) mi = MONKEYS.indexOf(nm[1].toLowerCase());
+            else {
+              var nu = str.match(/^(\d{1,2})\s*[\/.\-]\s*\d{4}/);
+              if (nu && +nu[1] >= 1 && +nu[1] <= 12) mi = +nu[1] - 1;
+            }
+            return (mi >= 0 ? ABBR[mi] + ' ' : '') + y[0];
+          }
+          function normDateRange(s, yearOnly) {
+            if (!s) return '';
+            var str = String(s).trim();
+            var m = str.match(/^(.+?)\s*(?:[–—]|\s-\s|\s+to\s+|(?<=\d)-(?=[A-Za-z\d]))\s*(.+)$/i);
+            if (m) return fmtPart(m[1], yearOnly) + ' – ' + fmtPart(m[2], yearOnly);
+            return fmtPart(str, yearOnly);
+          }
+          function joinDash(a, b) { a = String(a || '').trim(); b = String(b || '').trim(); return a + (b ? (a ? ' – ' : '') + b : ''); }
+          function cleanList(a) { return (Array.isArray(a) ? a : []).map(function(b) { return String(b == null ? '' : b).trim(); }).filter(Boolean); }
+          function prepCompany(co) {
+            co.dates = normDateRange(co.dates, false);
+            co.name_loc = joinDash(co.name, co.location);
+            if (!Array.isArray(co.roles) || !co.roles.length) co.roles = [{title: co.job_title || '', dates: '', bullets: []}];
+            co.roles = co.roles.filter(function(r) { return r && (r.title || r.dates || (r.bullets && r.bullets.length)); }).map(function(r) {
+              var bl = cleanList(r.bullets);
+              return {title: String(r.title || '').trim(), dates: normDateRange(r.dates, false), bullets: bl, has_bullets: bl.length > 0};
+            });
+            // A lone role never repeats the company dates on its own line
+            if (co.roles.length === 1 && co.roles[0].dates === co.dates) co.roles[0].dates = '';
+            return co;
+          }
+          _ugCv.companies = _ugCv.companies.filter(Boolean).map(prepCompany);
+          _ugCv.earlier_companies = (Array.isArray(_ugCv.earlier_companies) ? _ugCv.earlier_companies : []).filter(Boolean).map(prepCompany);
+          _ugCv.has_earlier = _ugCv.earlier_companies.length > 0;
+          _ugCv.education = _ugCv.education.filter(Boolean).map(function(ed) {
+            var d = normDateRange(ed.dates, true);
+            var det = cleanList(ed.details);
+            if (!det.length && ed.degree) det = [String(ed.degree).trim()];
+            return {edu_dates: d ? d + ':' : '', inst_loc: joinDash(ed.institution, ed.location), details: det};
+          });
+          _ugCv.sections = (Array.isArray(_ugCv.sections) ? _ugCv.sections : []).filter(function(sec) { return sec && sec.title; }).map(function(sec) {
+            return {
+              title: String(sec.title).trim(),
+              items: cleanList(sec.items),
+              entries: (Array.isArray(sec.entries) ? sec.entries : []).filter(function(en) { return en && en.name; }).map(function(en) {
+                var d = normDateRange(en.dates, true);
+                return {dates_c: d ? d + ':' : '', name: String(en.name).trim(), subtitle: String(en.subtitle || '').trim(), bullets: cleanList(en.bullets)};
+              })
+            };
+          }).filter(function(sec) { return sec.items.length || sec.entries.length; });
+          _ugCv.LANGUAGES = String(_ugCv.LANGUAGES || '').trim();
+          _ugCv.COMPETENCIES = String(_ugCv.COMPETENCIES || '').trim();
+          _ugCv.has_other = !!(_ugCv.LANGUAGES || _ugCv.COMPETENCIES);
+        })();
+        try {
+          var _ugDoc = new window.docxtemplater(_ugZip, {
+            paragraphLoop: true, linebreaks: true,
+            delimiters: {start: '{{', end: '}}'},
+            nullGetter: function() { return ''; }
+          });
+          _ugDoc.render(_ugCv);
+          // Post-render: turn **bold** markup from the source CV into real bold runs (same literal
+          // "</w:r>" splitting approach as the other Global templates).
+          (function() {
+            var _ugOutZip = _ugDoc.getZip();
+            var _ugOutXml = _ugOutZip.files['word/document.xml'].asText();
+            if (_ugOutXml.indexOf('**') === -1) { return; }
+            var _ugParts = _ugOutXml.split('</w:r>');
+            for (var pi = 0; pi < _ugParts.length; pi++) {
+              var part = _ugParts[pi];
+              var runStart = part.lastIndexOf('<w:r>');
+              if (runStart === -1) continue;
+              var runXml = part.substring(runStart) + '</w:r>';
+              if (runXml.indexOf('**') === -1) continue;
+              var m = runXml.match(/^<w:r>(?:<w:rPr>([\s\S]*)<\/w:rPr>)?<w:t([^>]*)>([^<]*)<\/w:t><\/w:r>$/);
+              if (!m) continue;
+              var rPrInner = m[1], tAttrs = m[2], text = m[3];
+              var segs = text.split(/\*\*(.+?)\*\*/g);
+              var runs = '';
+              for (var i = 0; i < segs.length; i++) {
+                if (!segs[i]) continue;
+                var isBold = (i % 2 === 1);
+                var rPr = rPrInner || '';
+                if (isBold && rPr.indexOf('<w:b') === -1) rPr += '<w:b/><w:bCs/>';
+                runs += '<w:r>' + (rPr ? '<w:rPr>' + rPr + '</w:rPr>' : '') + '<w:t' + tAttrs + '>' + segs[i] + '</w:t></w:r>';
+              }
+              if (runs) {
+                runs = runs.slice(0, -'</w:r>'.length);
+                _ugParts[pi] = part.substring(0, runStart) + runs;
+              }
+            }
+            _ugOutZip.file('word/document.xml', _ugParts.join('</w:r>'));
+          })();
+          out = _ugDoc.getZip().generate({type: 'blob', mimeType: _docMimeSingle});
+        } catch(_ugErr) {
+          console.error('[US Global Markets] docxtemplater error:', _ugErr.message);
+          out = _ugZip.generate({type: 'blob', mimeType: _docMimeSingle});
         }
 
       } else if (item.template === 'global-profile-wam-uae') {
