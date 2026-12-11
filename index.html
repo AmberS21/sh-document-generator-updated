@@ -1198,6 +1198,30 @@ body.s3-admin-open{overflow:hidden}
 #s3 .tpl-trigger #tplTriggerTxt,#s3 .tpl-trigger small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:1000px){.s3-grid{grid-template-columns:minmax(0,1fr)}}
 
+/* ---- fit-to-screen: compact Generate page (everything visible without scrolling) ---- */
+.s3-app{padding:16px 30px 24px}
+#s3 #sec-gen .s3-intro{margin:20px 0 18px;min-height:0}
+#s3 #sec-gen .s3-intro h2{font-size:26px}
+#s3 #sec-gen .s3-card{padding:22px}
+#s3 #sec-gen .s3-card-head{margin-bottom:14px}
+#s3 #sec-gen .s3-grid{gap:20px}
+#s3 #sec-gen .s3-drop{min-height:150px;padding:16px}
+#s3 #sec-gen .s3-fieldswrap{height:116px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;padding-right:4px}
+#s3 #sec-gen .s3-fieldswrap::-webkit-scrollbar{width:6px}
+#s3 #sec-gen .s3-fieldswrap::-webkit-scrollbar-thumb{background:var(--faint);border-radius:6px;opacity:.5}
+#s3 #sec-gen .s3-footer{margin-top:16px}
+.s3-footer{margin-top:22px}
+.s3-ticker{margin-top:10px}
+#s3 #sec-gen .s3-fieldswrap{height:92px}
+#s3 #sec-gen .s3-tools .s3-tool,#s3 #sec-gen .s3-tool{padding-top:10px;padding-bottom:10px}
+#s3 #sec-gen .s3-card-head{margin-bottom:12px}
+#s3 #sec-gen .s3-card{padding:20px 24px}
+#s3 #sec-gen .s3-intro{margin:14px 0 14px}
+#s3 #sec-gen .s3-intro h2{font-size:24px}
+#s3 #sec-gen .s3-intro p{margin-top:2px;font-size:13px}
+.s3-ticker{margin-top:8px}
+#s3 #sec-gen .s3-fieldswrap{height:124px}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.min.js"></script>
@@ -12320,6 +12344,39 @@ window.addEventListener('resize',function(){placePills();if(S3.redrawCharts)S3.r
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placePills);
 setTimeout(placePills,300);setTimeout(placePills,1200);
 refresh();
+})();
+
+/* ---------- fit to screen: whole interface scales with the window so nothing is cut off ---------- */
+(function(){
+  var app=document.getElementById('s3');if(!app)return;
+  var DESIGN_W=1260,DH=0,cur=1;
+  function measure(){
+    var gen=document.getElementById('sec-gen');
+    if(!gen||gen.classList.contains('hidden')||gen.offsetParent===null)return;
+    var z=app.style.zoom;app.style.zoom='1';
+    var h=app.scrollHeight;app.style.zoom=z;
+    if(h>400)DH=h;
+  }
+  function fit(){
+    try{
+      measure();
+      var vw=window.innerWidth,vh=window.innerHeight;
+      if(vw<=700){app.style.zoom='';app.style.maxWidth='';return;}           /* phones keep the stacked layout */
+      var zw=vw/DESIGN_W,zh=DH?(vh/DH):zw;
+      var z=Math.max(0.6,Math.min(zw,zh,1.6));
+      z=Math.floor(z*100)/100;
+      if(z!==cur){cur=z;app.style.zoom=z;}
+      app.style.maxWidth=Math.max(DESIGN_W-60,Math.min(1900,Math.floor(vw/z)))+'px';
+      document.documentElement.style.setProperty('--s3z',z);
+      if(S3.placePills)S3.placePills();
+    }catch(e){}
+  }
+  S3.fit=fit;
+  var t;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(fit,60);});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+  window.addEventListener('load',function(){setTimeout(fit,50);});
+  setTimeout(fit,0);
+  var sel=document.getElementById('tplSel');if(sel)sel.addEventListener('change',function(){setTimeout(fit,80);});
 })();
 
 /* ===================== Admin window: analytics, advanced settings, monthly report ===================== */
