@@ -1352,6 +1352,15 @@ body.s3-admin-open{overflow:hidden}
 #s3 .s3-mini-seg button.s3-active{color:var(--pilltext)!important}
 #s3 .s3-seg .itab.on,#s3 .s3-seg .itab.on:hover{color:var(--pilltext)!important}
 
+/* ---- round 8: grey pill (Day) / darker pill + white text (Night); smooth glide, no press morph ---- */
+:root{--pilltint:#d3d9e3;--pilltext:#0e73dc}
+[data-theme="night"]{--pilltint:#323e57;--pilltext:#ffffff}
+.s3-pill{transition:left .4s cubic-bezier(.4,0,.2,1),width .4s cubic-bezier(.4,0,.2,1)!important}
+.s3-pill.s3-press{transform:none!important;box-shadow:inherit!important}
+.s3-app nav.s3-tabs button:active,.s3-seg button:active,.s3-mini-seg button:active,.s3-theme button:active{transform:none}
+.s3-app nav.s3-tabs button,.s3-seg button,.s3-mini-seg button,.s3-theme button{transition:color .2s}
+[data-theme="night"] .s3-app nav.s3-tabs button.s3-active i,[data-theme="night"] .s3-seg button.s3-active i,[data-theme="night"] #s3 .itab.on i{color:#fff!important}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.min.js"></script>
@@ -12119,7 +12128,7 @@ function movePill(pill,btn){
   pill.style.left=btn.offsetLeft+'px';pill.style.top=btn.offsetTop+'px';
   pill.style.width=btn.offsetWidth+'px';pill.style.height=btn.offsetHeight+'px';
 }
-function pressPill(pill){if(!pill)return;pill.classList.add('s3-press');setTimeout(function(){pill.classList.remove('s3-press');},180);}
+function pressPill(pill){}
 function placePills(){
   movePill($('s3TabPill'),document.querySelector('#s3Tabs button.s3-active'));
   movePill($('s3ThemePill'),document.querySelector('#s3Theme button.s3-active'));
@@ -12148,17 +12157,22 @@ window.toggleDark=function(){setTheme(document.documentElement.getAttribute('dat
 
 /* ---------- tabs ---------- */
 window.goTab=function(t){
-  if(t==='gen'&&window.S3&&S3.refit)setTimeout(S3.refit,40);
   if(t==='admin'){S3.openAdmin&&S3.openAdmin();return;}
+  /* 1) the tab pill glides straight away, before any page work, so it never waits */
   ['gen','hist','prev','how'].forEach(function(id){
-    var sec=$('sec-'+id);if(sec)sec.classList.toggle('hidden',id!==t);
     var tab=$('tab-'+id);if(tab)tab.classList.toggle('s3-active',id===t);
   });
-  window.scrollTo(0,0);
-  pressPill($('s3TabPill'));placePills();
-  if(t==='hist'&&typeof renderHistory==='function')renderHistory();
-  if(t==='prev')setTimeout(function(){if(typeof renderPrevGrid==='function')renderPrevGrid();},30);
-  if(t==='gen')setTimeout(placePills,30);
+  movePill($('s3TabPill'),document.querySelector('#s3Tabs button.s3-active'));
+  /* 2) then swap the page in the next frame */
+  requestAnimationFrame(function(){
+    ['gen','hist','prev','how'].forEach(function(id){
+      var sec=$('sec-'+id);if(sec)sec.classList.toggle('hidden',id!==t);
+    });
+    window.scrollTo(0,0);
+    if(t==='gen'&&S3.refit)S3.refit();
+    if(t==='hist'&&typeof renderHistory==='function')setTimeout(renderHistory,0);
+    if(t==='prev')setTimeout(function(){if(typeof renderPrevGrid==='function')renderPrevGrid();},0);
+  });
 };
 
 /* ---------- toast + notify ---------- */
