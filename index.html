@@ -1366,6 +1366,20 @@ body.s3-admin-open{overflow:hidden}
 [data-theme="night"]{--pilltint:#4d5a79}
 .s3-footer b,[data-theme="night"] .s3-footer b{color:var(--blue)}
 
+/* ---- hover: every button label turns blue (like the top tabs) ---- */
+.s3-app nav.s3-tabs button:hover,.s3-seg button:hover,.s3-mini-seg button:hover,.s3-theme button:hover,
+#s3 .s3-seg .itab:hover,#s3 .s3-seg .itab:not(.on):hover{color:var(--blue)}
+#s3 .s3-seg .itab:not(.on):hover i{color:var(--blue)}
+.s3-app nav.s3-tabs button:hover i{color:var(--blue)}
+
+/* ---- storage status indicator ---- */
+#logStorageStatus{margin-top:6px;min-height:22px}
+.s3-conn{display:inline-flex;align-items:center;gap:8px;padding:3px 12px 3px 10px;border-radius:999px;font-size:12px;font-weight:500;color:var(--text);background:var(--bg);box-shadow:var(--raise-xs)}
+.s3-conn i{width:9px;height:9px;border-radius:50%;display:block;flex:none}
+.s3-conn-ok i{background:#22b07d}
+.s3-conn-bad i{background:#e5484d}
+.s3-conn-wait i{background:var(--faint)}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.min.js"></script>
@@ -13038,6 +13052,31 @@ $('s3RmDocx').onclick=async function(){
 };
 S3.report={build:buildReport,docx:makeDocx,email:emailText,setPeriod:function(m){RM.mode=m;}};
 S3._A=A;
+})();
+
+/* ---------- storage status: simple green / red indicator instead of the long green sentence ---------- */
+(function(){
+  var el=document.getElementById('logStorageStatus');if(!el)return;
+  var busy=false;
+  function norm(){
+    if(busy)return;
+    var html=el.innerHTML||'',txt=(el.textContent||'').trim();
+    if(el.querySelector('.s3-conn'))return;
+    var state,label;
+    if(/Azure Table Storage|✔/.test(txt)){state='ok';label='Connected';}
+    else if(/Loading/i.test(txt)||!txt){state='wait';label='Checking…';}
+    else{state='bad';label='Not connected';}
+    busy=true;
+    var span=document.createElement('span');
+    span.className='s3-conn s3-conn-'+state;
+    span.innerHTML='<i></i>'+label;
+    if(state==='bad')span.title=txt;
+    if(state==='ok')span.title='Usage logs are stored permanently in Azure Table Storage';
+    el.innerHTML='';el.appendChild(span);
+    busy=false;
+  }
+  try{new MutationObserver(function(){setTimeout(norm,0);}).observe(el,{childList:true,characterData:true,subtree:true});}catch(e){}
+  norm();
 })();
 
 </script>
