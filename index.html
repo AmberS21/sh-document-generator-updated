@@ -1307,22 +1307,40 @@ body.s3-admin-open{overflow:hidden}
 @media (max-width:620px){.s3-about-g{grid-template-columns:1fr}}
 #s3 .s3-about.s3-pagecard{min-height:0;height:auto}
 
-/* ---- round 6: header + footer always on screen; only the content area scrolls ---- */
+/* ---- round 6 (revised): header + footer always on screen, no clipped shadows, no page scrolling on Generate ---- */
 @media (min-width:701px){
-  #s3{display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden}
+  #s3{display:flex;flex-direction:column;box-sizing:border-box;overflow:visible}
   #s3>*{flex:none}
-  #s3>.page:not(.hidden){flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:2px 8px 16px;margin:0 -8px;scrollbar-width:thin;scrollbar-color:var(--faint) transparent}
-  #s3>.page:not(.hidden)::-webkit-scrollbar{width:7px}
-  #s3>.page:not(.hidden)::-webkit-scrollbar-thumb{background:var(--faint);border-radius:7px}
-  #s3>.page:not(.hidden)::-webkit-scrollbar-track{background:transparent}
-  #s3 #sec-hist:not(.hidden),#s3 #sec-prev:not(.hidden){display:flex;flex-direction:column;overflow:hidden}
-  #s3 #sec-hist>.s3-pagecard,#s3 #sec-prev>.s3-pagecard{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin-bottom:6px}
-  #s3 #historyList,#s3 #prevGrid{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:8px 8px 14px;margin:0 -8px;scrollbar-width:thin;scrollbar-color:var(--faint) transparent}
-  #s3 #historyList::-webkit-scrollbar,#s3 #prevGrid::-webkit-scrollbar{width:7px}
-  #s3 #historyList::-webkit-scrollbar-thumb,#s3 #prevGrid::-webkit-scrollbar-thumb{background:var(--faint);border-radius:7px}
-  #s3 #historyList::-webkit-scrollbar-track,#s3 #prevGrid::-webkit-scrollbar-track{background:transparent}
-  #s3 .s3-footer{padding-top:4px}
+  #s3>.page:not(.hidden){flex:1 1 auto;min-height:0;display:block;overflow:visible}
+  #s3 #sec-hist:not(.hidden),#s3 #sec-prev:not(.hidden){display:flex;flex-direction:column}
+  #s3 #sec-hist>.s3-pagecard,#s3 #sec-prev>.s3-pagecard{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin-bottom:34px}
+  /* the only scrolling areas: the lists / the how-to guide. Wide padding keeps soft shadows from being cut */
+  #s3 #historyList,#s3 #prevGrid{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:10px 26px 34px;margin:0 -26px}
+  #s3 #sec-how:not(.hidden){overflow-y:auto;overflow-x:hidden;padding:6px 34px 40px;margin:0 -34px}
+  #s3 #historyList,#s3 #prevGrid,#s3 #sec-how{scrollbar-width:thin;scrollbar-color:var(--faint) transparent}
+  #s3 ::-webkit-scrollbar{width:8px;height:8px}
+  #s3 ::-webkit-scrollbar-button{display:none;width:0;height:0}
+  #s3 ::-webkit-scrollbar-thumb{background:var(--faint);border-radius:8px}
+  #s3 ::-webkit-scrollbar-track{background:transparent}
+  #s3 .s3-footer{padding-top:2px;margin-top:0}
 }
+/* tighter Generate page so it can stay large */
+#s3 #sec-gen .s3-card{padding:18px 22px}
+#s3 #sec-gen .s3-drop{min-height:120px}
+#s3 #sec-gen .s3-intro{margin:10px 0 10px}
+#s3 #sec-gen .s3-fieldswrap{height:60px}
+#s3 #sec-gen .s3-fieldswrap{height:84px}
+@media (min-width:701px){
+  #s3 #historyList,#s3 #prevGrid,#s3 #sec-how:not(.hidden){-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 30px),transparent)}
+}
+#s3 #sec-how:not(.hidden){padding-top:0!important}
+
+/* ---- footer colours: readable in both themes; names in deep blue ---- */
+.s3-footer,.s3-footer span{color:#465670}
+.s3-footer b{color:#0c5bbd;font-weight:700}
+[data-theme="night"] .s3-footer,[data-theme="night"] .s3-footer span{color:#b4c0d6}
+[data-theme="night"] .s3-footer b{color:#7cc0ff}
+.s3-footer button,.s3-footer a{color:inherit}
 
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -1745,12 +1763,12 @@ body.s3-admin-open{overflow:hidden}
     <section class="s3-card" id="s3TplCard">
       <div class="s3-card-head">
         <div class="s3-badge">2</div>
-        <div><h3>Select template</h3><p>Your firm's own designs. Starred ones show first.</p></div>
+        <div><h3>Select template</h3><p>Our firm's own designs. Starred ones show first.</p></div>
       </div>
 
       <div class="tpl-search-wrap">
         <div class="s3-field"><i class="fa-solid fa-magnifying-glass"></i>
-          <input type="text" class="tpl-search" placeholder="Search templates, e.g. &ldquo;briefing&rdquo; or &ldquo;Excel&rdquo;" oninput="filterTpl(this.value)" onkeydown="filterTplKey(event)" autocomplete="off"/>
+          <input type="text" class="tpl-search" placeholder="Search templates" oninput="filterTpl(this.value)" onkeydown="filterTplKey(event)" autocomplete="off"/>
         </div>
         <div class="tpl-autocomplete" id="tplAc"></div>
       </div>
@@ -1760,7 +1778,7 @@ body.s3-admin-open{overflow:hidden}
 </select>
       </div>
       <div class="tpl-dd" id="tplDd">
-        <button type="button" class="tpl-trigger empty" id="tplTrigger" aria-haspopup="listbox" aria-expanded="false"><span class="s3-ticon2" id="s3TrgIco"><i class="fa-regular fa-file-lines"></i></span><span class="s3-ttxt"><span id="tplTriggerTxt">Choose a template</span><small id="s3TrgSub">Pick one of your firm's templates</small></span></button>
+        <button type="button" class="tpl-trigger empty" id="tplTrigger" aria-haspopup="listbox" aria-expanded="false"><span class="s3-ticon2" id="s3TrgIco"><i class="fa-regular fa-file-lines"></i></span><span class="s3-ttxt"><span id="tplTriggerTxt">Choose a template</span><small id="s3TrgSub">Pick one of our firm's templates</small></span></button>
         <div class="tpl-list" id="tplList" role="listbox" aria-label="Templates"></div>
       </div>
 
@@ -12120,6 +12138,7 @@ window.toggleDark=function(){setTheme(document.documentElement.getAttribute('dat
 
 /* ---------- tabs ---------- */
 window.goTab=function(t){
+  if(t==='gen'&&window.S3&&S3.refit)setTimeout(S3.refit,40);
   if(t==='admin'){S3.openAdmin&&S3.openAdmin();return;}
   ['gen','hist','prev','how'].forEach(function(id){
     var sec=$('sec-'+id);if(sec)sec.classList.toggle('hidden',id!==t);
@@ -12367,7 +12386,7 @@ window._s3RowSub=function(key){var t=tplMeta(key),f=t&&FMT[t.fmt]?FMT[t.fmt]:nul
 window._s3Trg=function(key){
   var ico=$('s3TrgIco'),sub=$('s3TrgSub');if(!ico||!sub)return;
   var t=tplMeta(key),f=t&&FMT[t.fmt]?FMT[t.fmt]:null;
-  if(!f){ico.innerHTML='<i class="fa-regular fa-file-lines"></i>';ico.style.color='';sub.textContent="Pick one of your firm's templates";return;}
+  if(!f){ico.innerHTML='<i class="fa-regular fa-file-lines"></i>';ico.style.color='';sub.textContent="Pick one of our firm's templates";return;}
   ico.innerHTML='<i class="'+f.i+'"></i>';ico.style.color=f.c;sub.textContent=f.n+(t.reg?' · '+t.reg:'');
 };
 (function(){
@@ -12470,42 +12489,58 @@ setTimeout(placePills,300);setTimeout(placePills,1200);
 refresh();
 })();
 
-/* ---------- fit to screen: whole interface scales with the window so nothing is cut off ---------- */
+/* ---------- fit to screen: closed loop. The Generate page is measured as it really renders and the zoom is solved so it always fits above the footer (no scrolling) ---------- */
 (function(){
   var app=document.getElementById('s3');if(!app)return;
-  var DESIGN_W=1280,FLOOR=0.74,DH=0,cur=1;
-  function measure(){
-    var gen=document.getElementById('sec-gen');
-    if(!gen||gen.classList.contains('hidden')||gen.offsetParent===null)return;
-    var z=app.style.zoom,hh=app.style.height;app.style.zoom='1';app.style.height='';
-    var top=app.getBoundingClientRect().top,bot=0;
-    [].forEach.call(gen.querySelectorAll('.s3-card,#genBtn'),function(e){bot=Math.max(bot,e.getBoundingClientRect().bottom);});
-    var ft=document.querySelector('.s3-footer'),fh=22;
-    if(ft){var cs=getComputedStyle(ft),ca=getComputedStyle(app);fh=ft.offsetHeight+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0)+(parseFloat(ca.paddingBottom)||0);}
-    var h=(bot-top)+fh+22;app.style.zoom=z;app.style.height=hh;
-    if(h>400)DH=h;
+  var DESIGN_W=1280,FLOOR=0.5,cur=1,busy=false,lastGen=1;
+  function genVisible(){var g=document.getElementById('sec-gen');return g&&!g.classList.contains('hidden')&&g.offsetParent!==null;}
+  function contentBottom(){
+    var g=document.getElementById('sec-gen'),b=0;
+    [].forEach.call(g.querySelectorAll('.s3-card,#genBtn'),function(e){b=Math.max(b,e.getBoundingClientRect().bottom);});
+    return b;
+  }
+  function apply(z,vw,vh){
+    cur=z;app.style.zoom=z;
+    app.style.maxWidth=Math.min(DESIGN_W,Math.floor(vw/z))+'px';
+    app.style.height=Math.floor(vh/z)+'px';
+    document.documentElement.style.setProperty('--s3z',z);
   }
   function fit(){
+    if(busy)return;busy=true;
     try{
-      measure();
       var vw=window.innerWidth,vh=window.innerHeight;
-      if(vw<=700){app.style.zoom='';app.style.maxWidth='';app.style.height='';return;}
-      var zw=vw/(DESIGN_W+60),zh=DH?((vh-8)/DH):zw;
-      var z=Math.min(zw,zh,1.5);
-      z=Math.max(FLOOR,Math.floor(z*100)/100);
-      if(z!==cur){cur=z;app.style.zoom=z;}
-      app.style.maxWidth=Math.min(DESIGN_W,Math.floor(vw/z))+'px';
-      app.style.height=Math.floor(vh/z)+'px';
-      document.documentElement.style.setProperty('--s3z',z);
+      if(vw<=700){app.style.zoom='';app.style.maxWidth='';app.style.height='';document.documentElement.style.removeProperty('--s3z');busy=false;return;}
+      var zw=Math.min(vw/(DESIGN_W+60),1.5);
+      var z=lastGen?Math.min(lastGen,zw):zw;
+      apply(z,vw,vh);
+      if(genVisible()){
+        for(var i=0;i<4;i++){
+          var ft=document.querySelector('.s3-footer'),top=app.getBoundingClientRect().top;
+          var cb=contentBottom(),fb=ft?ft.getBoundingClientRect().top:vh-24;
+          var fh=vh-fb;                                   /* footer block height in px at this zoom */
+          var C=(cb-top)/z,F=fh/z;                        /* content and footer at zoom 1 */
+          if(!(C>200))break;
+          var nz=(vh-8)/(C+F+14);
+          nz=Math.max(FLOOR,Math.min(nz,zw));
+          nz=Math.floor(nz*100)/100;
+          if(Math.abs(nz-z)<0.005)break;
+          z=nz;apply(z,vw,vh);
+        }
+        lastGen=z;
+      }
       if(S3.placePills)S3.placePills();
     }catch(e){}
+    busy=false;
   }
   S3.fit=fit;
-  var t;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(fit,60);});
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
-  window.addEventListener('load',function(){setTimeout(fit,50);});
+  var t;function soon(ms){clearTimeout(t);t=setTimeout(fit,ms||60);}
+  window.addEventListener('resize',function(){lastGen=0;soon(60);});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){lastGen=0;soon(10);});
+  window.addEventListener('load',function(){lastGen=0;setTimeout(fit,80);setTimeout(fit,600);});
   setTimeout(fit,0);
-  var sel=document.getElementById('tplSel');if(sel)sel.addEventListener('change',function(){setTimeout(fit,80);});
+  var sel=document.getElementById('tplSel');if(sel)sel.addEventListener('change',function(){lastGen=0;soon(120);});
+  S3.refit=function(){lastGen=0;soon(30);};
+  if(window.ResizeObserver){try{var ro=new ResizeObserver(function(){if(!busy)soon(120);});var g=document.querySelector('#sec-gen .s3-grid');if(g)ro.observe(g);}catch(e){}}
 })();
 
 /* ===================== Admin window: analytics, advanced settings, monthly report ===================== */
