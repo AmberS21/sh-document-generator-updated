@@ -1361,6 +1361,11 @@ body.s3-admin-open{overflow:hidden}
 .s3-app nav.s3-tabs button,.s3-seg button,.s3-mini-seg button,.s3-theme button{transition:color .2s}
 [data-theme="night"] .s3-app nav.s3-tabs button.s3-active i,[data-theme="night"] .s3-seg button.s3-active i,[data-theme="night"] #s3 .itab.on i{color:#fff!important}
 
+/* ---- round 9: softer pill so it never swallows its shadow; footer names use the Preview-template blue ---- */
+:root{--pilltint:#dfe4ed}
+[data-theme="night"]{--pilltint:#4d5a79}
+.s3-footer b,[data-theme="night"] .s3-footer b{color:var(--blue)}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.min.js"></script>
