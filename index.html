@@ -1289,6 +1289,41 @@ body.s3-admin-open{overflow:hidden}
 #s3 #sec-gen .s3-steps{justify-self:center}
 @media (max-width:1000px){#s3 #sec-gen .s3-intro{display:flex}}
 
+/* ---- round 5 ---- */
+.s3-under{min-height:0}
+.s3-footer b{font-weight:700;color:var(--text)}
+.s3-fieldshead a{padding:6px 14px;border-radius:14px;background:var(--bg);box-shadow:var(--raise-xs);transition:transform .15s}
+.s3-fieldshead a:active{transform:scale(.95);box-shadow:var(--inset-sm)}
+.s3-about{margin-bottom:22px}
+.s3-about-h{display:flex;gap:14px;align-items:center;margin-bottom:18px}
+.s3-about-h h3{margin:0;font-size:17px;font-weight:600;color:var(--text)}
+.s3-about-h p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.s3-about-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.s3-about-g>div{padding:16px;border-radius:20px;box-shadow:var(--inset-sm);display:flex;flex-direction:column;gap:6px}
+.s3-about-g i{color:var(--blue);font-size:18px;margin-bottom:2px}
+.s3-about-g b{font-size:13.5px;font-weight:600;color:var(--text)}
+.s3-about-g span{font-size:12.5px;line-height:1.5;color:var(--muted)}
+@media (max-width:1000px){.s3-about-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.s3-about-g{grid-template-columns:1fr}}
+#s3 .s3-about.s3-pagecard{min-height:0;height:auto}
+
+/* ---- round 6: header + footer always on screen; only the content area scrolls ---- */
+@media (min-width:701px){
+  #s3{display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden}
+  #s3>*{flex:none}
+  #s3>.page:not(.hidden){flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:2px 8px 16px;margin:0 -8px;scrollbar-width:thin;scrollbar-color:var(--faint) transparent}
+  #s3>.page:not(.hidden)::-webkit-scrollbar{width:7px}
+  #s3>.page:not(.hidden)::-webkit-scrollbar-thumb{background:var(--faint);border-radius:7px}
+  #s3>.page:not(.hidden)::-webkit-scrollbar-track{background:transparent}
+  #s3 #sec-hist:not(.hidden),#s3 #sec-prev:not(.hidden){display:flex;flex-direction:column;overflow:hidden}
+  #s3 #sec-hist>.s3-pagecard,#s3 #sec-prev>.s3-pagecard{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin-bottom:6px}
+  #s3 #historyList,#s3 #prevGrid{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:8px 8px 14px;margin:0 -8px;scrollbar-width:thin;scrollbar-color:var(--faint) transparent}
+  #s3 #historyList::-webkit-scrollbar,#s3 #prevGrid::-webkit-scrollbar{width:7px}
+  #s3 #historyList::-webkit-scrollbar-thumb,#s3 #prevGrid::-webkit-scrollbar-thumb{background:var(--faint);border-radius:7px}
+  #s3 #historyList::-webkit-scrollbar-track,#s3 #prevGrid::-webkit-scrollbar-track{background:transparent}
+  #s3 .s3-footer{padding-top:4px}
+}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.min.js"></script>
@@ -1729,7 +1764,7 @@ body.s3-admin-open{overflow:hidden}
         <div class="tpl-list" id="tplList" role="listbox" aria-label="Templates"></div>
       </div>
 
-      <div class="s3-fieldshead"><span>Fields this template fills</span><a id="s3PrevLink" role="button" tabindex="0"><i class="fa-regular fa-eye"></i>Preview</a></div>
+      <div class="s3-fieldshead"><span>Fields this template fills</span><a id="s3PrevLink" role="button" tabindex="0"><i class="fa-regular fa-eye"></i>Preview template</a></div>
       <div class="s3-fieldswrap">
         <div class="s3-fieldsempty" id="s3FieldsEmpty">Choose a template to see the fields it fills.</div>
         <div class="tpl-preview" id="tplPrev">
@@ -1792,6 +1827,15 @@ body.s3-admin-open{overflow:hidden}
 <!-- ============ HOW TO USE ============ -->
 <div class="page hidden" id="sec-how">
   <section class="s3-intro"><div><h2>How to use DocGen</h2><p>A quick guide to getting a finished document. Click any box to highlight it.</p></div></section>
+  <section class="s3-card s3-pagecard s3-about">
+    <div class="s3-about-h"><span class="s3-ticon2"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--blue)"></i></span><div><h3>About DocGen</h3><p>Sheffield Haworth's AI document generator, powered by Claude</p></div></div>
+    <div class="s3-about-g">
+      <div><i class="fa-regular fa-file-lines"></i><b>CV to profile</b><span>Reads a CV (Word, PDF, Excel or pasted text) and fills your team's approved template, keeping its fonts, colours and layout, with a written career summary and business experience.</span></div>
+      <div><i class="fa-solid fa-link"></i><b>Straight from Ezekia</b><span>Paste an Ezekia profile or assignment link and DocGen fetches the details itself, so there is nothing to copy over.</span></div>
+      <div><i class="fa-regular fa-file-excel"></i><b>Reports too</b><span>Creates assignment and project reports and the PowerPoint formats (candidate update, track record, tombstone) from the same source.</span></div>
+      <div><i class="fa-regular fa-circle-check"></i><b>You stay in control</b><span>Output is AI-generated, so read it through before it goes to a client. Everything you create is kept in My History.</span></div>
+    </div>
+  </section>
   <section class="s3-card s3-pagecard">
 <style>.hw-section-label{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:500;letter-spacing:.08em;color:#1591C7;text-transform:uppercase;margin-bottom:12px;margin-top:1.5rem;}.hw-section-label:first-child{margin-top:0;}.hw-section-label::after{content:'';flex:1;height:1px;background:#1591C7;opacity:.25;}.hw-steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;}.hw2-card{background:var(--card);border:0.5px solid var(--brd);border-top:3px solid #0B1F3A;border-radius:var(--rs);padding:14px 16px;transition:border-top-color .2s;}.hw2-card:hover{border-top-color:#1591C7;}.hw2-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;}.hw2-num{width:26px;height:26px;border-radius:50%;background:#0B1F3A;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}.hw2-title{font-size:13px;font-weight:700;color:var(--txt);}.hw2-desc{font-size:12px;color:var(--mut);line-height:1.6;}.hw2-badge-row{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0;}.hw2-badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:4px;display:inline-flex;align-items:center;gap:4px;}.hw2-badge-navy{background:#e8edf3;color:#0B1F3A;}.hw2-badge-sky{background:#e1f4fc;color:#0C6E9A;}.hw2-coming{font-size:11px;color:#0C6E9A;background:#e1f4fc;padding:2px 8px;border-radius:4px;font-weight:500;display:inline-block;margin-top:6px;}.hw2-feature{background:#f0f8fd;border:0.5px solid #b3dff0;border-radius:var(--rs);padding:14px 16px;display:flex;gap:14px;align-items:flex-start;margin-bottom:10px;}.hw2-feat-icon{width:40px;height:40px;border-radius:8px;background:#0B1F3A;display:flex;align-items:center;justify-content:center;flex-shrink:0;}.hw2-tips-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;}.hw2-tip{background:var(--card);border:0.5px solid var(--brd);border-radius:var(--rs);padding:12px 14px;}.hw2-tip-title{font-size:12px;font-weight:700;color:var(--txt);margin-bottom:4px;}</style>
     <div class="hw-section-label" style="margin-top:0;">How to generate a document</div>
@@ -1932,7 +1976,7 @@ body.s3-admin-open{overflow:hidden}
 </div>
 
 <footer class="s3-footer">
-  <span>Powered by Claude AI &middot; Developed in-house at Sheffield Haworth &middot; A Knowledge Initiative, with support from Fyxo</span>
+  <span>Powered by <b>Claude AI</b> &middot; Developed in-house at <b>Sheffield Haworth</b> &middot; A <b>Knowledge Initiative</b>, with support from <b>Fyxo</b></span>
   <span class="s3-sep"></span>
   <button type="button" onclick="window.location.href='mailto:Knowledge@sheffieldhaworth.com?subject=Feedback%3A%20DocGen'"><i class="fa-regular fa-envelope"></i>Feedback</button>
 </footer>
@@ -12210,7 +12254,7 @@ function refresh(){
   srcStatus();
   if(B.state==='idle'||B.state==='ready'){paintBtn(s&&t?'ready':'idle');}
   if(B.state==='idle'||B.state==='ready'){
-    $('s3Under').textContent=s&&t?'':(!s&&!t?'Add a source and choose a template to continue':(!s?'Add a source to continue':'Choose a template to continue'));
+    $('s3Under').textContent='';
   }
 }
 S3.refresh=refresh;
@@ -12339,7 +12383,7 @@ window._s3Trg=function(key){
 $('s3PrevLink').addEventListener('click',function(){
   var k=$('tplSel').value;
   if(!k){toast('Choose a template first','Pick a template, then preview it.','warn');return;}
-  if(typeof TPL_PREVIEWS!=='undefined'&&TPL_PREVIEWS[k])window.openPrevModal(k);else{goTab('prev');toast('No sample yet for this template','You can still browse the other templates here.');}
+  window.openPrevModal(k);
 });
 $('s3PrevLink').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();this.click();}});
 try{if(typeof renderTplPicker==='function')renderTplPicker();}catch(e){}
@@ -12404,7 +12448,7 @@ window.openPrevModal=function(key){
     body.innerHTML=/\.pdf$/i.test(url)?'<iframe src="'+esc(url)+'" style="width:100%;height:65vh;border:0;border-radius:10px;background:#fff"></iframe>':'<img src="'+esc(url)+'" alt="'+esc(tpl.label)+'">';
     $('prevModalMeta').textContent=tpl.label;
   }else{
-    body.innerHTML='<div class="s3-prevempty"><b>Preview not yet available</b>To add one, upload a sample PDF to <code>templates/previews/'+esc(key)+'.pdf</code></div>';
+    body.innerHTML='<div class="s3-prevempty"><b>A sample preview is not available for this template yet</b>It fills these fields: '+esc((meta.flds||[]).join(', ')||'see the template')+'.'+(window.isAdmin?'<br><br>Admin: add a sample PDF at <code>templates/previews/'+esc(key)+'.pdf</code>':'')+'</div>';
     $('prevModalMeta').textContent='';
   }
   $('prevModal').style.display='flex';document.body.style.overflow='hidden';
@@ -12433,20 +12477,25 @@ refresh();
   function measure(){
     var gen=document.getElementById('sec-gen');
     if(!gen||gen.classList.contains('hidden')||gen.offsetParent===null)return;
-    var z=app.style.zoom;app.style.zoom='1';
-    var h=app.scrollHeight;app.style.zoom=z;
+    var z=app.style.zoom,hh=app.style.height;app.style.zoom='1';app.style.height='';
+    var top=app.getBoundingClientRect().top,bot=0;
+    [].forEach.call(gen.querySelectorAll('.s3-card,#genBtn'),function(e){bot=Math.max(bot,e.getBoundingClientRect().bottom);});
+    var ft=document.querySelector('.s3-footer'),fh=22;
+    if(ft){var cs=getComputedStyle(ft),ca=getComputedStyle(app);fh=ft.offsetHeight+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0)+(parseFloat(ca.paddingBottom)||0);}
+    var h=(bot-top)+fh+22;app.style.zoom=z;app.style.height=hh;
     if(h>400)DH=h;
   }
   function fit(){
     try{
       measure();
       var vw=window.innerWidth,vh=window.innerHeight;
-      if(vw<=700){app.style.zoom='';app.style.maxWidth='';return;}
+      if(vw<=700){app.style.zoom='';app.style.maxWidth='';app.style.height='';return;}
       var zw=vw/(DESIGN_W+60),zh=DH?((vh-8)/DH):zw;
       var z=Math.min(zw,zh,1.5);
       z=Math.max(FLOOR,Math.floor(z*100)/100);
       if(z!==cur){cur=z;app.style.zoom=z;}
       app.style.maxWidth=Math.min(DESIGN_W,Math.floor(vw/z))+'px';
+      app.style.height=Math.floor(vh/z)+'px';
       document.documentElement.style.setProperty('--s3z',z);
       if(S3.placePills)S3.placePills();
     }catch(e){}
