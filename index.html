@@ -859,9 +859,9 @@ body{font-family:"Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;font-si
 /* source card */
 .s3-source .s3-seg{margin-top:0}
 #s3 .s3-seg .itab{flex:1;border:1px solid transparent;background:transparent;padding:11px 8px;border-radius:12px;font-size:13px;font-weight:500;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
-#s3 .s3-seg .itab.on{background:transparent!important;color:var(--blue)!important;font-weight:600;border-color:transparent!important}
+#s3 .s3-seg .itab.on{background:transparent!important;color:var(--pilltext)!important;font-weight:600;border-color:transparent!important}
 #s3 .s3-seg .itab:hover{color:var(--strong)}
-#s3 .s3-seg .itab.on:hover{color:var(--blue)!important}
+#s3 .s3-seg .itab.on:hover{color:var(--pilltext)!important}
 .s3-stage .s3-panel{padding:20px}
 .s3-stage .s3-panel.hidden{display:flex!important}
 .s3-stage .s3-drop{cursor:pointer}
@@ -1341,6 +1341,16 @@ body.s3-admin-open{overflow:hidden}
 [data-theme="night"] .s3-footer,[data-theme="night"] .s3-footer span{color:#b4c0d6}
 [data-theme="night"] .s3-footer b{color:#7cc0ff}
 .s3-footer button,.s3-footer a{color:inherit}
+
+/* ---- sliding pills: light sky-blue tint so the active button is easy to spot ---- */
+:root{--pilltint:#d3e9fb;--pilltext:#0b6fd6}
+[data-theme="night"]{--pilltint:#5a7399;--pilltext:#a9dbff}
+.s3-pill{background:linear-gradient(var(--pilltint),var(--pilltint)) padding-box,linear-gradient(to bottom,var(--el) 0%,rgba(255,255,255,0) 38%,rgba(255,255,255,0) 62%,var(--ed) 100%) border-box}
+.s3-app nav.s3-tabs button.s3-active,.s3-seg button.s3-active,.s3-mini-seg button.s3-active,.s3-theme button.s3-active{color:var(--pilltext)}
+.s3-seg button.s3-active i,.s3-app nav.s3-tabs button.s3-active i{color:var(--pilltext)}
+#s3 .itab.s3-active,#s3 .itab.on,#s3 .itab.s3-active i,#s3 .itab.on i{color:var(--pilltext)!important}
+#s3 .s3-mini-seg button.s3-active{color:var(--pilltext)!important}
+#s3 .s3-seg .itab.on,#s3 .s3-seg .itab.on:hover{color:var(--pilltext)!important}
 
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
