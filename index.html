@@ -1398,6 +1398,17 @@ body.s3-admin-open{overflow:hidden}
 
 .s3-ezlbl{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .s3-ezlbl i{margin:0 !important}
+/* Round 12: status lamp (3D indicator light) */
+#s3 .s3-src-status>i{position:relative;flex:none;width:18px;height:18px;border-radius:50%;font-size:0;color:transparent;display:block;
+  background:radial-gradient(circle at 50% 38%,#ffe28a 0%,#ffc21f 38%,#e29a00 72%,#b36f00 100%);
+  box-shadow:0 0 0 2px rgba(0,0,0,.16),0 0 0 3px rgba(255,255,255,.35),inset 0 -2px 3px rgba(120,60,0,.45),inset 0 1px 2px rgba(255,255,255,.55),0 0 9px rgba(255,190,40,.55);transition:background .35s,box-shadow .35s}
+#s3 .s3-src-status>i::before{content:"";position:absolute;left:3px;top:2px;width:9px;height:6px;border-radius:50%;background:linear-gradient(rgba(255,255,255,.95),rgba(255,255,255,.1));filter:blur(.3px)}
+#s3 .s3-src-status>i::after{content:"";position:absolute;right:3px;bottom:2px;width:7px;height:3px;border-radius:50%;background:rgba(255,255,255,.28);filter:blur(.8px)}
+#s3 .s3-src-status.s3-ok>i{
+  background:radial-gradient(circle at 50% 38%,#9cf2c8 0%,#2fd08f 38%,#16a06c 72%,#0b7650 100%);
+  box-shadow:0 0 0 2px rgba(0,0,0,.16),0 0 0 3px rgba(255,255,255,.35),inset 0 -2px 3px rgba(0,70,40,.5),inset 0 1px 2px rgba(255,255,255,.55),0 0 9px rgba(40,210,140,.55)}
+[data-theme="night"] #s3 .s3-src-status>i{box-shadow:0 0 0 2px rgba(0,0,0,.3),0 0 0 3px rgba(255,255,255,.18),inset 0 -2px 3px rgba(120,60,0,.45),inset 0 1px 2px rgba(255,255,255,.55),0 0 10px rgba(255,190,40,.5)}
+[data-theme="night"] #s3 .s3-src-status.s3-ok>i{box-shadow:0 0 0 2px rgba(0,0,0,.3),0 0 0 3px rgba(255,255,255,.18),inset 0 -2px 3px rgba(0,70,40,.5),inset 0 1px 2px rgba(255,255,255,.55),0 0 10px rgba(40,210,140,.5)}
 
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
