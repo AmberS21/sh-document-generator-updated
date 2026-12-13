@@ -1409,6 +1409,18 @@ body.s3-admin-open{overflow:hidden}
   box-shadow:0 0 0 2px rgba(0,0,0,.16),0 0 0 3px rgba(255,255,255,.35),inset 0 -2px 3px rgba(0,70,40,.5),inset 0 1px 2px rgba(255,255,255,.55),0 0 9px rgba(40,210,140,.55)}
 [data-theme="night"] #s3 .s3-src-status>i{box-shadow:0 0 0 2px rgba(0,0,0,.3),0 0 0 3px rgba(255,255,255,.18),inset 0 -2px 3px rgba(120,60,0,.45),inset 0 1px 2px rgba(255,255,255,.55),0 0 10px rgba(255,190,40,.5)}
 [data-theme="night"] #s3 .s3-src-status.s3-ok>i{box-shadow:0 0 0 2px rgba(0,0,0,.3),0 0 0 3px rgba(255,255,255,.18),inset 0 -2px 3px rgba(0,70,40,.5),inset 0 1px 2px rgba(255,255,255,.55),0 0 10px rgba(40,210,140,.5)}
+/* Round 13: smaller, duller lamp sitting in a round pressed well */
+#s3 .s3-src-status>i{width:24px;height:24px;border-radius:50%;border:1px solid transparent;box-shadow:var(--inset-sm);
+  background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(to bottom,var(--ed) 0%,rgba(255,255,255,0) 38%,rgba(255,255,255,0) 62%,var(--el) 100%) border-box}
+#s3 .s3-src-status.s3-ok>i,[data-theme="night"] #s3 .s3-src-status>i,[data-theme="night"] #s3 .s3-src-status.s3-ok>i{width:24px;height:24px;box-shadow:var(--inset-sm);
+  background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(to bottom,var(--ed) 0%,rgba(255,255,255,0) 38%,rgba(255,255,255,0) 62%,var(--el) 100%) border-box}
+#s3 .s3-src-status>i::before{left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;filter:none;
+  background:radial-gradient(circle at 36% 28%,rgba(255,255,255,.7) 0,rgba(255,255,255,0) 38%),radial-gradient(circle at 50% 42%,#d9a93a 0%,#c18a17 55%,#8a5f0c 100%);
+  box-shadow:inset 0 -1.5px 2px rgba(90,50,0,.45),0 0 5px rgba(200,140,20,.3)}
+#s3 .s3-src-status>i::after{display:none}
+#s3 .s3-src-status.s3-ok>i::before{
+  background:radial-gradient(circle at 36% 28%,rgba(255,255,255,.65) 0,rgba(255,255,255,0) 38%),radial-gradient(circle at 50% 42%,#4fbf90 0%,#2a9a6d 55%,#10694a 100%);
+  box-shadow:inset 0 -1.5px 2px rgba(0,60,35,.45),0 0 5px rgba(40,170,120,.3)}
 
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
