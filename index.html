@@ -1396,6 +1396,9 @@ body.s3-admin-open{overflow:hidden}
 
 .s3-ez.s3-ezpanel{gap:10px}
 
+.s3-ezlbl{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.s3-ezlbl i{margin:0 !important}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.min.js"></script>
@@ -1764,7 +1767,7 @@ body.s3-admin-open{overflow:hidden}
           <span class="s3-pill" id="s3SrcPill"></span>
           <button type="button" class="itab on s3-active" data-type="file" onclick="switchInp('file',this)"><i class="fa-solid fa-cloud-arrow-up"></i>Upload file</button>
           <button type="button" class="itab" data-type="text" onclick="switchInp('text',this)"><i class="fa-regular fa-clipboard"></i>Paste text</button>
-          <button type="button" class="itab" data-type="url" onclick="switchInp('url',this)"><i class="s3-ezk"></i>From Ezekia</button>
+          <button type="button" class="itab" data-type="url" onclick="switchInp('url',this)"><i class="s3-ezk"></i><span class="s3-ezlbl">Ezekia &amp; <i class="fa-solid fa-globe"></i> Web</span></button>
         </div>
 
         <div class="s3-stage" id="s3Stage">
@@ -1793,11 +1796,11 @@ body.s3-admin-open{overflow:hidden}
           <div class="s3-panel" id="inp-url">
             <div class="s3-ez s3-ezpanel s3-warn" id="s3Ez">
               <div class="s3-ezrow"><span class="s3-ezlogo" role="img" aria-label="Ezekia"></span><div class="s3-live"><i></i><span id="s3EzLive">&nbsp;</span></div></div>
-              <div class="s3-ezinfo"><b>Straight from Ezekia</b><p>Paste a profile link to build a finished profile, or an assignment link to get its candidate list in Excel with a dashboard.</p></div>
+              <div class="s3-ezinfo"><b>Straight from Ezekia or the web</b><p>Paste an Ezekia profile link for a finished profile, an assignment link for its candidate list in Excel with a dashboard, or any public web page.</p></div>
               <small class="s3-ezstate" id="s3EzState"></small>
             </div>
             <div class="s3-crmfetch">
-              <div class="s3-field"><i class="fa-solid fa-link"></i><input type="url" id="urlInput" placeholder="Paste the Ezekia profile or assignment link" autocomplete="off"></div>
+              <div class="s3-field"><i class="fa-solid fa-link"></i><input type="url" id="urlInput" placeholder="Paste an Ezekia or public web link" autocomplete="off"></div>
               <button type="button" class="s3-btn-soft" id="s3Fetch"><i class="fa-solid fa-arrow-down-long"></i>Fetch profile</button>
             </div>
             <div class="s3-note"><i class="fa-solid fa-circle-info"></i><span>Works with Ezekia URL and public pages. For corporate websites (KPMG, Bloomberg etc.), export the page as PDF and upload instead. LinkedIn links are not supported: use the LinkedIn PDF profile only.</span></div>
@@ -1903,7 +1906,7 @@ body.s3-admin-open{overflow:hidden}
     <div class="s3-about-h"><span class="s3-ticon2"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--blue)"></i></span><div><h3>About DocGen</h3><p>Sheffield Haworth's AI document generator, powered by Claude</p></div></div>
     <div class="s3-about-g">
       <div><i class="fa-regular fa-file-lines"></i><b>CV to profile</b><span>Reads a CV (Word, PDF, Excel or pasted text) and fills your team's approved template, keeping its fonts, colours and layout, with a written career summary and business experience.</span></div>
-      <div><i class="fa-solid fa-link"></i><b>Straight from Ezekia</b><span>Paste an Ezekia profile or assignment link and DocGen fetches the details itself, so there is nothing to copy over.</span></div>
+      <div><i class="fa-solid fa-link"></i><b>Straight from Ezekia or the web</b><span>Paste an Ezekia profile or assignment link, or any public web page, and DocGen fetches the details itself, so there is nothing to copy over.</span></div>
       <div><i class="fa-regular fa-file-excel"></i><b>Reports too</b><span>Creates assignment and project reports and the PowerPoint formats (candidate update, track record, tombstone) from the same source.</span></div>
       <div><i class="fa-regular fa-circle-check"></i><b>You stay in control</b><span>Output is AI-generated, so read it through before it goes to a client. Everything you create is kept in My History.</span></div>
     </div>
